@@ -7,20 +7,38 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Static fallbacks for crawlers and link previews that do not run JS.
-         Pages set their own title and description at runtime (PageMeta). -->
+    <!-- Static tags for crawlers and link previews (LinkedIn, Slack, iMessage), which do not run JS. These are the
+         home page's values; scripts/generate-route-pages.mjs writes each route's own title, description and address
+         into its copy of this file, and PageMeta keeps them in step at runtime. The share image's source is
+         scripts/og-image/. -->
     <title>Frisdahl Studio</title>
     <meta
       name="description"
-      content="Vi skaber digitale oplevelser, der styrker dit brand og skaber målbare resultater. Strategi, design og teknologi – alt samlet ét sted."
+      content="Jeg skaber digitale oplevelser, der styrker dit brand og skaber målbare resultater. Strategi, design og teknologi – alt samlet ét sted."
     />
+    <link rel="canonical" href="https://frisdahlstudio.dk/" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="da_DK" />
     <meta property="og:site_name" content="Frisdahl Studio" />
+    <meta property="og:url" content="https://frisdahlstudio.dk/" />
     <meta property="og:title" content="Frisdahl Studio" />
     <meta
       property="og:description"
-      content="Vi skaber digitale oplevelser, der styrker dit brand og skaber målbare resultater. Strategi, design og teknologi – alt samlet ét sted."
+      content="Jeg skaber digitale oplevelser, der styrker dit brand og skaber målbare resultater. Strategi, design og teknologi – alt samlet ét sted."
     />
+    <meta property="og:image" content="https://frisdahlstudio.dk/images/og/frisdahl-studio.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Frisdahl Studio: Digitale løsninger, der skaber resultater. Webdesign og webudvikling i København." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Frisdahl Studio" />
+    <meta
+      name="twitter:description"
+      content="Jeg skaber digitale oplevelser, der styrker dit brand og skaber målbare resultater. Strategi, design og teknologi – alt samlet ét sted."
+    />
+    <meta name="twitter:image" content="https://frisdahlstudio.dk/images/og/frisdahl-studio.jpg" />
+    <meta name="twitter:image:alt" content="Frisdahl Studio: Digitale løsninger, der skaber resultater. Webdesign og webudvikling i København." />
   </head>
   <body>
     <div id="root"></div>
