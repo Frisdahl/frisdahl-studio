@@ -21,6 +21,11 @@ const meetUsPageContent = {
         text: 'Jeg udvikler websites på tværs af frontend og backend, fra animationer og interaktioner til databaser og API-integrationer, så løsningen både er hurtig, stabil og nem at arbejde videre med.',
       },
       {
+        number: '03',
+        title: 'AI og automatisering',
+        text: 'Jeg bygger AI-agenter og automatiseringer, der tager de gentagne opgaver i din forretning, fra henvendelser og kundeemner til interne værktøjer. De kobles til de værktøjer, I allerede bruger, og et menneske godkender dér, hvor det betyder noget.',
+      },
+      {
         title: 'Bosat',
         kind: 'location',
       },

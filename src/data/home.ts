@@ -24,7 +24,7 @@ const homeContent = {
         title: "Et lille studio med store ambitioner og en klar vision for godt design",
         textBefore: "Jeg hedder ",
         name: "Alexander",
-        textAfter: ", og jeg står bag Frisdahl Studio – et selvstændigt studio med fokus på webdesign og webudvikling.",
+        textAfter: ", og jeg står bag Frisdahl Studio – et selvstændigt studio med fokus på webdesign, webudvikling og AI-automatisering.",
         // A new paragraph: who I am above, what I do below.
         textMore:
           "Jeg hjælper virksomheder med at omsætte idéer til gennemtænkte digitale løsninger. Fra den første idé og visuelle retning til design, udvikling og lancering skaber jeg hjemmesider og webshops, hvor æstetik, funktionalitet og performance går hånd i hånd. Du arbejder direkte med mig gennem hele processen – fra start til slut.",
