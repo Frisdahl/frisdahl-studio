@@ -1,75 +1,32 @@
-# React + TypeScript + Vite
+# Frisdahl Studio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The website for Frisdahl Studio, my web design and development studio. Live at [frisdahlstudio.dk](https://frisdahlstudio.dk).
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **React 19, TypeScript, Vite** with Tailwind CSS 4
+- **GSAP, Lenis and Motion** for scroll and page animation (see [docs/MOTION.md](docs/MOTION.md))
+- **Cloudflare Worker** that serves the built site and handles the contact form
 
-## React Compiler
+## How it works
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Pages:** home, case studies with detail pages, contact, about and privacy policy (`src/pages`).
+- **Contact form:** `POST /api/contact` is handled in [`worker/index.ts`](worker/index.ts). It validates and trims input, rejects bots with a honeypot field, and sends the message through Resend. The Resend key is a Worker secret and never reaches the browser.
+- **Images:** `scripts/optimize-images.mjs` runs before every dev and build to produce optimised formats and sizes.
+- **SEO:** `scripts/generate-route-pages.mjs` writes a static HTML entry per route after the build, so each page has its own title and meta tags.
 
-## Expanding the ESLint configuration
+## Run locally
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev          # Vite dev server
+npm run worker:dev   # build, then run the Worker locally with Wrangler
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Copy `.dev.vars.example` to `.dev.vars` and fill in the Resend values to test the contact form locally.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+| Command | What it does |
+|---|---|
+| `npm run build` | Type-check, build and generate route pages |
+| `npm run lint` | ESLint |
+| `npm run deploy` | Build and deploy the Worker to Cloudflare |
