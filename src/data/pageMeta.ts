@@ -3,6 +3,9 @@ import { defaultLocale } from './navigation'
 
 export const siteName = 'Frisdahl Studio'
 
+/** The live address: og:url and the canonical link are this plus the page's path. Same as in index.html. */
+export const siteUrl = 'https://frisdahlstudio.dk'
+
 const pageMetaContent = {
   da: {
     // Same copy as the home hero intro.

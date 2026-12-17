@@ -25,7 +25,8 @@ const routesSource = await readFile(join(ROOT, 'src/lib/routes.ts'), 'utf8')
 const caseSource = await readFile(join(ROOT, 'src/data/caseNavigation.ts'), 'utf8')
 
 // `export const NAME_PATH = '/address'`
-const routes = [...routesSource.matchAll(/export const \w+_PATH = '(\/[^']+)'/g)].map((match) => match[1])
+const routeEntries = [...routesSource.matchAll(/export const (\w+)_PATH = '(\/[^']+)'/g)].map((match) => [match[1], match[2]])
+const routes = routeEntries.map(([, path]) => path)
 
 // `export const caseOrder = ['peter-salling', ...] as const`
 const caseList = caseSource.match(/export const caseOrder = \[([^\]]*)\]/)
@@ -95,11 +96,77 @@ const withPreloads = (route) => {
   return Buffer.from(shell.toString().replace('</head>', `    ${tags.join('\n    ')}\n  </head>`))
 }
 
+// Link previews (LinkedIn, Slack, iMessage) read the HTML as served and run no JS, so each route's copy of the shell
+// gets its own title, description and address in the head tags index.html already has (PageMeta sets the same values
+// at runtime). Titles come from src/data/pageMeta.ts and each case's hero in src/data/caseDetails.ts.
+const metaSource = await readFile(join(ROOT, 'src/data/pageMeta.ts'), 'utf8')
+const siteName = metaSource.match(/export const siteName = '([^']+)'/)?.[1]
+const siteDescription = metaSource.match(/siteDescription:\s*'([^']+)'/)?.[1]
+const pageTitles = Object.fromEntries([...metaSource.matchAll(/^\s+(\w+): '([^']+)',$/gm)].map((match) => [match[1], match[2]]))
+const siteOrigin = shell.toString().match(/<meta property="og:url" content="(https?:\/\/[^/"]+)\/?"/)?.[1]
+// `NAME_PATH` in routes.ts -> its key in pageMeta's titles, and the address the page is shared under.
+const routeMeta = {
+  CASES: { title: 'cases' },
+  MEET_US: { title: 'meetUs' },
+  MEET_US_LEGACY: { title: 'meetUs', canonicalOf: 'MEET_US' },
+  PRIVACY_POLICY: { title: 'privacyPolicy' },
+  CONTACT: { title: 'contact' },
+}
+const caseHeroes = new Map(
+  [...detailSource.matchAll(/id:\s*'([^']+)',\s*hero:\s*\{[\s\S]*?title:\s*'([^']+)',\s*description:\s*'([^']+)'/g)].map((match) => [
+    match[1],
+    { title: match[2], description: match[3] },
+  ]),
+)
+
+if (!siteName || !siteDescription || !siteOrigin) {
+  console.error('generate-route-pages: siteName, siteDescription (src/data/pageMeta.ts) or og:url (index.html) not found')
+  process.exit(1)
+}
+
+const escapeAttribute = (value) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+
+const pageMetaFor = (route) => {
+  const slug = route.startsWith(`${casesPath}/`) ? route.slice(casesPath.length + 1) : null
+  if (slug) {
+    const hero = caseHeroes.get(slug)
+    if (!hero) console.warn(`generate-route-pages: no hero title for case ${slug}; using the site's`)
+    return { title: hero?.title, description: hero?.description, path: route }
+  }
+  const name = routeEntries.find(([, path]) => path === route)?.[0]
+  const meta = routeMeta[name]
+  if (!meta || !pageTitles[meta.title]) console.warn(`generate-route-pages: no page title for ${route}; using the site's`)
+  const path = meta?.canonicalOf ? routeEntries.find(([key]) => key === meta.canonicalOf)?.[1] ?? route : route
+  return { title: meta && pageTitles[meta.title], path }
+}
+
+const withPageMeta = (html, { title, description, path, noIndex = false }) => {
+  const fullTitle = escapeAttribute(title ? `${title} | ${siteName}` : siteName)
+  const text = escapeAttribute(description || siteDescription)
+  const url = path ? `${siteOrigin}${path}` : null
+  const setMeta = (attribute, key, value) => {
+    const tag = new RegExp(`\\s*<meta\\s+${attribute}="${key}"\\s+content="[^"]*"\\s*/?>`)
+    if (!tag.test(html)) throw new Error(`generate-route-pages: index.html has no <meta ${attribute}="${key}">`)
+    // A function, so a $ in the copy is not read as a replacement pattern.
+    html = html.replace(tag, () => (value === null ? '' : `\n    <meta ${attribute}="${key}" content="${value}" />`))
+  }
+  html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${fullTitle}</title>`)
+  setMeta('name', 'description', text)
+  setMeta('property', 'og:title', fullTitle)
+  setMeta('property', 'og:description', text)
+  setMeta('property', 'og:url', url)
+  setMeta('name', 'twitter:title', fullTitle)
+  setMeta('name', 'twitter:description', text)
+  html = html.replace(/\s*<link rel="canonical" href="[^"]*"\s*\/?>/, () => (url ? `\n    <link rel="canonical" href="${url}" />` : ''))
+  if (noIndex) html = html.replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
+  return html
+}
+
 for (const route of pages) {
   const file = join(DIST, `${route}.html`)
   await mkdir(dirname(file), { recursive: true })
-  await writeFile(file, withPreloads(route))
+  await writeFile(file, withPageMeta(withPreloads(route).toString(), pageMetaFor(route)))
 }
-await writeFile(join(DIST, '404.html'), shell)
+await writeFile(join(DIST, '404.html'), withPageMeta(shell.toString(), { title: pageTitles.notFound, noIndex: true }))
 
 console.log(`route pages: ${pages.length} + 404.html\n  ${pages.join('\n  ')}`)

@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer
 import { useLocale } from '../../context/LocaleContext'
 import { getReviewsContent } from '../../data/reviews'
 import { EASE_EXIT_BEZIER, EASE_SMOOTH_BEZIER } from '../../lib/motion'
-import { ArrowIcon, Container, MaskedLineReveal, SectionLabel } from '../ui'
+import { ArrowIcon, Container, MaskedLineReveal } from '../ui'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -50,13 +50,14 @@ export function ReviewsSection() {
   // The footer slides up over this section instead of pushing it up: from the moment the section's
   // bottom reaches the bottom of the screen (which is when the footer starts to come in) it stays where
   // it is, and the footer, which sits above it, covers it as the page scrolls on. No extra scroll
-  // distance is added (pinSpacing: false), so the page is as long as before. Reduced motion: normal flow.
+  // distance is added (pinSpacing: false), so the page is as long as before. Phones (under 768px) and reduced
+  // motion: normal flow, the footer simply follows the section.
   const sectionRef = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     const section = sectionRef.current
     if (!section || !document.querySelector('footer.site-footer')) return
     const mm = gsap.matchMedia()
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
       const trigger = ScrollTrigger.create({
         trigger: section,
         start: 'bottom bottom',
@@ -115,6 +116,8 @@ export function ReviewsSection() {
       <img
         className="reviews-avatar"
         src={review.imageSrc}
+        srcSet={review.imageSrcSet}
+        sizes="210px"
         alt={review.imageAlt}
         loading="lazy"
         decoding="async"
@@ -131,32 +134,21 @@ export function ReviewsSection() {
   return (
     <section ref={sectionRef} className="reviews-section" aria-label={ariaLabel}>
       <Container columns>
-        <SectionLabel className="reviews-label">{ariaLabel}</SectionLabel>
         <div className="reviews-grid">
-          <div className="reviews-controls">
-            <button
-              type="button"
-              className="reviews-arrow"
-              aria-label={previousLabel}
-              onClick={() => goTo(index - 1)}
-            >
-              <ArrowIcon rotate={180} />
-            </button>
-            <button
-              type="button"
-              className="reviews-arrow"
-              aria-label={nextLabel}
-              onClick={() => goTo(index + 1)}
-            >
-              <ArrowIcon />
-            </button>
-            {/* The position (01 / 03), only when there is more than one review. */}
-            {count > 1 && (
+          {/* The arrows and the position only show once there is more than one review. */}
+          {count > 1 && (
+            <div className="reviews-controls">
+              <button type="button" className="reviews-arrow" aria-label={previousLabel} onClick={() => goTo(index - 1)}>
+                <ArrowIcon rotate={180} />
+              </button>
+              <button type="button" className="reviews-arrow" aria-label={nextLabel} onClick={() => goTo(index + 1)}>
+                <ArrowIcon />
+              </button>
               <span className="reviews-count" aria-hidden="true">
                 {String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
               </span>
-            )}
-          </div>
+            </div>
+          )}
 
           {/* One presence for both: the quote lines and the person switch
               together. The wrapper has no box (display: contents), so the quote
